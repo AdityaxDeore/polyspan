@@ -161,6 +161,8 @@ than a pull request. Maintainer notes: [apps/web/README.md](apps/web/README.md).
 - Community channel for questions that are not issues:
   [GitHub Discussions](https://github.com/GEARdHAX/polyspan/discussions). It is public and does not need a phone
   number.
+- Project updates and chat: the [Polyspan Discord server](https://discord.gg/PrrUQPJTjy). Discord is for discussion
+  and coordination; issues, assignments and reviews stay on GitHub.
 
 Work on the untested draft (`backend/application/`, `backend/integrations/`, `backend/jobs/`) should start with the
 tests in Phase 1 of the [roadmap](docs/ROADMAP.md).

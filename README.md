@@ -410,6 +410,9 @@ flowchart LR
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before your first pull request, and follow our
 [Code of Conduct](CODE_OF_CONDUCT.md).
 
+Questions, or want project updates? Join the [Polyspan Discord](https://discord.gg/PrrUQPJTjy). Discord is for
+discussion; issues, assignments and code review stay on GitHub.
+
 ---
 
 ## 🧭 Roadmap
