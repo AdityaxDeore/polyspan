@@ -39,29 +39,66 @@ app.whenReady().then(async () => {
     window.click = label => [...document.querySelectorAll("button")].find(b => b.textContent === label).click();
     click("Try again");
   `);
+  const press = (keyCode, modifiers = []) => {
+    win.webContents.sendInputEvent({ type: "keyDown", keyCode, modifiers });
+    if (keyCode === "Return") win.webContents.sendInputEvent({ type: "char", keyCode: "\r", modifiers });
+    win.webContents.sendInputEvent({ type: "keyUp", keyCode, modifiers });
+  };
+  const busyText = "Another Polyspan job is running. This is normal during the scheduled refresh.";
+  const checks = [
+    { id: "database", ok: true, message: "Database ready" },
+    { id: "google_client", ok: true, message: "Google OAuth client found" },
+    { id: "google_sign_in", ok: true, message: "Signed in to Google" },
+    { id: "tracking", ok: false, message: "Check the tracking settings." },
+  ];
   for (const name of ["Status", "Templates"]) {
     if (name === "Templates") await evaluate('click("Templates")');
-    await wait('document.querySelector("main [role=status]")?.textContent === "Loading…" && focusHandlers.size === 1');
+    await wait('document.querySelector("main [role=status]")?.textContent === "Loading…" && !!document.querySelector("main .skeleton [aria-hidden=true]") && focusHandlers.size === 1');
     await evaluate('fail(Error("private details"))');
     await wait('!!document.querySelector("[role=alert]")');
     assert.equal(await evaluate('document.body.textContent.includes("private details")'), false);
     await evaluate('click("Try again")');
     await wait('!!document.querySelector("main [role=status]")');
     const status = name === "Status";
-    const empty = status ? { ready: false, safety: {}, checks: [] } : { items: [], total: 0, next_cursor: null };
+    const empty = status ? { ready: false, busy: false, safety: {}, checks: [] } : { items: [], total: 0, next_cursor: null };
     await evaluate("done(" + JSON.stringify(empty) + ")");
     await wait('document.body.textContent.includes("' + (status ? "No checks available" : "No templates yet") + '")');
+    if (status) {
+      assert.equal(await evaluate('document.body.textContent.includes("Setup required")'), true);
+      assert.equal(await evaluate('document.body.textContent.includes(' + JSON.stringify(busyText) + ')'), false);
+    }
     await evaluate('click("Refresh")');
     await wait('!!document.querySelector("main [role=status]")');
-    const data = status ? { ...empty, checks: [{ id: "database", ok: true, message: "Database ready" }] }
+    const data = status ? { ...empty, ready: true, busy: true, checks }
       : { ...empty, items: [{ name: "Welcome", subject: "<b>Hi</b>", variable_count: 1 }], total: 1 };
     await evaluate("done(" + JSON.stringify(data) + ")");
     await wait('document.body.textContent.includes("' + (status ? "Database ready" : "<b>Hi</b>") + '")');
+    if (status) {
+      assert.equal(await evaluate('document.body.textContent.includes("Workspace ready")'), true);
+      assert.equal(await evaluate('document.body.textContent.includes(' + JSON.stringify(busyText) + ')'), true);
+      assert.equal(await evaluate('document.body.textContent.includes("Passed")'), true);
+      assert.equal(await evaluate('document.body.textContent.includes("Review")'), true);
+      for (const check of checks) {
+        assert.equal(await evaluate('!!document.querySelector("[data-icon=' + check.id + ']")'), true);
+      }
+    }
     await evaluate("window.previous = [...focusHandlers][0]; void 0");
     if (!status) await evaluate('click("Status")');
     else await evaluate('click("Templates")');
     await wait('focusHandlers.size === 1 && !focusHandlers.has(previous)');
   }
-  console.log("Both routes passed loading, failure, retry, empty, normal and listener cleanup checks");
+  await evaluate('document.querySelector("nav button")?.focus()');
+  assert.equal(await evaluate('document.activeElement?.textContent'), "Status");
+  press("Tab");
+  await wait('document.activeElement?.textContent === "Templates"');
+  press("Return");
+  await wait('document.querySelector("h1")?.textContent === "Templates"');
+  assert.equal(await evaluate('document.querySelector("nav button[aria-current=page]")?.textContent'), "Templates");
+  press("Tab", ["shift"]);
+  await wait('document.activeElement?.textContent === "Status"');
+  press("Return");
+  await wait('document.querySelector("h1")?.textContent === "Status"');
+  assert.equal(await evaluate('document.querySelector("nav button[aria-current=page]")?.textContent'), "Status");
+  console.log("Both routes passed loading, failure, retry, empty, busy/ready, keyboard and listener cleanup checks");
   app.exit(0);
 }).catch(error => { console.error(error); app.exit(1); });
