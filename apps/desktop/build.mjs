@@ -1,4 +1,3 @@
-
 import { build } from "esbuild";
 import { copyFile, rm } from "node:fs/promises";
 

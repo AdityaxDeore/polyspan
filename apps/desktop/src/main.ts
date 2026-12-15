@@ -18,8 +18,10 @@ app.whenReady().then(async () => {
   isolated.webRequest.onBeforeRequest(({ url }, done) => {
   const relativePath = url.startsWith(base) ? url.slice(base.length) : "";
 
-  done({cancel:!relativePath ||!/^(?:[\w-]+\/)*[\w-]+\.(js|html|css|png|woff2)$/.test(relativePath),});
-});
+    done({
+      cancel:!relativePath ||!/^(?:[\w-]+\/)*[\w-]+\.(js|html|css|png|woff2)$/.test(relativePath),
+    });
+  });
   const window = new BrowserWindow({
     title: "Polyspan", width: 1080, height: 760, minWidth: 760, minHeight: 540,
     backgroundColor: "#f5f7fa",
