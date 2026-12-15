@@ -30,3 +30,12 @@ td,th { padding:12px 5px; border-bottom:1px solid #e6edf3 }
 th { color:#506479; font-size:13px }
 footer { margin-top:18px }
 footer span { margin-right:auto }
+.check-label { display:inline-flex; align-items:center; gap:8px; min-width:0 }
+.check-icon { width:18px; height:18px; flex:none; color:#475c71 }
+.banner { padding:12px 16px; border:1px solid #e8cfa0; background:#fff1d9; color:#864708; border-radius:10px; font-weight:600; margin:18px 0 }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+.skeleton-line { height:14px; border-radius:7px; margin:14px 0; background:linear-gradient(90deg,#e6edf3 25%,#f5f7fa 50%,#e6edf3 75%); background-size:200% 100%; animation:shimmer 1.4s infinite }
+.skeleton-line.title { width:36%; height:20px; margin-top:0 }
+.skeleton-line.short { width:62%; margin-bottom:0 }
+@keyframes shimmer { 0% { background-position:200% 0 } 100% { background-position:-200% 0 } }
+@media (prefers-reduced-motion:reduce) { .skeleton-line { animation:none; background:#e6edf3 } }

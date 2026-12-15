@@ -14,6 +14,9 @@
         "ready": {
           "type": "boolean"
         },
+        "busy": {
+          "type": "boolean"
+        },
         "checks": {
           "type": "array",
           "items": {
@@ -67,6 +70,7 @@
       },
       "required": [
         "ready",
+        "busy",
         "checks",
         "env_file",
         "safety"

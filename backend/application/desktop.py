@@ -1,10 +1,51 @@
 """Read-only desktop projections. Never serialize settings or diagnostic messages verbatim."""
 
 from contextlib import closing
+import os
+
+try:  # Windows
+    import msvcrt
+except ImportError:  # pragma: no cover
+    msvcrt = None
+try:  # POSIX
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
 
 from backend.application.context import AppContext
 from backend.application.db import open_db
 from backend.application.setup import app_status
+
+
+def _is_busy(lock_path: str) -> bool:
+    """Return True if another job currently holds `lock_path`, without taking or creating it."""
+    if not os.path.exists(lock_path):
+        return False
+    try:
+        fd = os.open(lock_path, os.O_RDONLY)
+    except OSError as exc:
+        return not isinstance(exc, FileNotFoundError)
+    try:
+        os.lseek(fd, 0, os.SEEK_SET)
+        if msvcrt is not None:
+            try:
+                os.read(fd, 1)
+                return False
+            except OSError:
+                return True
+        if fcntl is not None:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except OSError:
+                return True
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+            return False
+        return False
+    finally:
+        os.close(fd)
 
 
 def status(ctx: AppContext) -> dict:
@@ -19,6 +60,7 @@ def status(ctx: AppContext) -> dict:
         checks.append({'id': check['id'], 'ok': check['ok'], 'message': message})
     return {
         'ready': state['ready'],
+        'busy': _is_busy(ctx.lock_path),
         'checks': checks,
         'env_file': ctx.env_file,
         'safety': {'dry_run': ctx.dry_run, 'sending_enabled': ctx.sending_enabled},

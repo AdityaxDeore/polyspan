@@ -17,7 +17,15 @@ export function Query<T>({ read, children }: { read: () => Promise<T>; children:
       window.removeEventListener("focus", refresh);
     };
   }, [read, revision]);
-  if (state === "loading") return <p role="status">Loading…</p>;
+  if (state === "loading") return <div className="skeleton" role="status">
+    <span className="sr-only">Loading…</span>
+    <section aria-hidden="true">
+      <div className="skeleton-line title" />
+      <div className="skeleton-line" />
+      <div className="skeleton-line" />
+      <div className="skeleton-line short" />
+    </section>
+  </div>;
   if (state === "error") return <section role="alert">
     <h2>Couldn’t load this view</h2>
     <p>Check that Python is available and the database is set up.</p>
