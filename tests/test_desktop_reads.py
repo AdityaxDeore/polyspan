@@ -6,6 +6,7 @@ from pathlib import Path
 
 from backend.application.db import open_db
 from backend.infrastructure.database import migrate
+from services.run_lock import RunLock
 
 
 def call(home, *queries):
@@ -88,9 +89,26 @@ def test_desktop_omits_provider_details_and_private_tracking_errors(tmp_path, mo
     status, blocked = call(tmp_path, ('app.status', {}), ('status', {}))
     assert blocked['error']['code'] == 'UNKNOWN_METHOD'
     result = status['result']
-    assert set(result) == {'checks', 'safety', 'ready', 'env_file'}
+    assert set(result) == {'checks', 'safety', 'ready', 'busy', 'env_file'}
+    assert result['busy'] is False
     assert result['env_file'] == str(tmp_path / '.env')
     tracking = next(item for item in result['checks'] if item['id'] == 'tracking')
     assert not tracking['ok']
     assert tracking['message'] == 'Check the tracking settings.'
     assert list(tmp_path.iterdir()) == [token]
+
+
+def test_status_reports_busy_only_while_run_lock_is_held(tmp_path):
+    lock_path = tmp_path / 'data' / 'polyspan.lock'
+    (idle,) = call(tmp_path, ('app.status', {}))
+    assert idle['result']['busy'] is False
+    assert not lock_path.exists()
+
+    with RunLock(str(lock_path)):
+        (busy,) = call(tmp_path, ('app.status', {}))
+        assert busy['result']['busy'] is True
+        probe = RunLock(str(lock_path))
+        assert not probe.acquire()
+
+    (released,) = call(tmp_path, ('app.status', {}))
+    assert released['result']['busy'] is False
