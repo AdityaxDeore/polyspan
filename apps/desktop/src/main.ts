@@ -16,7 +16,11 @@ app.whenReady().then(async () => {
   isolated.setPermissionCheckHandler(() => false);
   const base = new URL(".", page).href;
   isolated.webRequest.onBeforeRequest(({ url }, done) => {
-    done({ cancel: !url.startsWith(base) || !/^[\w-]+\.(js|html|css)$/.test(url.slice(base.length)) });
+  const relativePath = url.startsWith(base) ? url.slice(base.length) : "";
+
+    done({
+      cancel:!relativePath ||!/^(?:[\w-]+\/)*[\w-]+\.(js|html|css|png|woff2)$/.test(relativePath),
+    });
   });
   const window = new BrowserWindow({
     title: "Polyspan", width: 1080, height: 760, minWidth: 760, minHeight: 540,

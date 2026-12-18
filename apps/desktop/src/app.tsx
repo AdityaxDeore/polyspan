@@ -12,7 +12,7 @@ function App() {
   const Screen = screens[route];
   return <>
     <aside>
-      <strong><span className="logo">P</span> Polyspan</strong>
+      <strong className="brand"><img src="./assets/polyspan-logo.png" alt="Polyspan" /></strong>
       <nav aria-label="Workspace">
         {(["Status", "Templates"] as const).map(name =>
           <button key={name} aria-current={name === route ? "page" : undefined}
