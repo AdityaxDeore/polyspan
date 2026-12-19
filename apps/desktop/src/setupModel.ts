@@ -29,7 +29,9 @@ const taskTitles: Record<TaskRow["id"], string> = {
   tracker: "Tracking server",
 };
 
-const unavailableText: Record<string, string> = {
+const unavailableText: Partial<
+  Record<NonNullable<ScheduleStatusResult["reason"]>, string>
+> = {
   not_windows: "Not available on this machine — scheduled tasks are a Windows feature.",
   schtasks_missing: "Not available — Windows Task Scheduler could not be found on this machine.",
 };
@@ -45,7 +47,8 @@ function lastRunText(task: ScheduleStatusResult["tasks"][number]): string {
 
 export function taskRows(schedule: ScheduleStatusResult): TaskRow[] {
   if (!schedule.available) {
-    const detail = unavailableText[schedule.reason ?? ""] ??
+    const detail =
+      (schedule.reason && unavailableText[schedule.reason]) ||
       "Not available on this machine.";
     return (Object.keys(taskTitles) as TaskRow["id"][]).map(id => ({
       id, title: taskTitles[id], detail, state: "Not available", tone: "attention" as Tone,
@@ -92,7 +95,7 @@ export function safetyRows(status: AppStatusResult): SummaryRow[] {
     },
     {
       id: "sending", title: "Email sending",
-      detail: "Sending is off until you change the settings file yourself.",
+      detail: "Only the settings file can change this — there is no toggle here.",
       state: status.safety.sending_enabled ? "On" : "Off",
       tone: status.safety.sending_enabled ? "attention" : "good",
     },

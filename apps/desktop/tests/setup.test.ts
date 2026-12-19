@@ -70,6 +70,13 @@ test("unavailable schedule shows a plain not-available state for both tasks", ()
   }
 });
 
+test("unavailable with no reason still reads plainly, not blank", () => {
+  const rows = taskRows(schedule({ available: false, reason: null, tasks: [] }));
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every(r => r.state === "Not available" && r.tone === "attention"));
+  assert.ok(rows.every(r => r.detail === "Not available on this machine."));
+});
+
 test("summary mirrors the Status checks, messages and wording", () => {
   const rows = summaryRows(status());
   assert.deepEqual(rows.map(r => [r.title, r.state]), [
@@ -84,8 +91,10 @@ test("safety card is read-only words: locks on/off, sending stays off", () => {
   assert.deepEqual(rows.map(r => [r.title, r.state]), [
     ["Dry run", "On"], ["Email sending", "Off"],
   ]);
-  assert.match(rows[1].detail, /Sending is off until you change the settings file yourself\./);
+  assert.match(rows[1].detail, /no toggle here/);
 
   const flipped = safetyRows(status({ safety: { dry_run: false, sending_enabled: true } }));
-  assert.deepEqual(flipped.map(r => r.state), ["Off", "On"]);
+  assert.deepEqual(flipped.map(r => [r.state, r.tone]), [
+    ["Off", "attention"], ["On", "attention"],
+  ]);
 });

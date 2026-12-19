@@ -6,7 +6,9 @@ import { safetyRows, summaryRows, taskRows, type SummaryRow, type TaskRow } from
 // summary. Read-only throughout — nothing here creates, edits or removes a
 // scheduled task, enables sending, or touches the safety locks. Data loads
 // when the screen opens or when Refresh is pressed; there is no polling and
-// no timer, and unmounting leaves no listeners behind.
+// no timer, and unmounting leaves no listeners behind. Deliberately not the
+// shared Query helper: that also reloads on window focus, and this screen's
+// spec is load on open / Refresh only.
 
 interface Loaded {
   status: AppStatusResult;
@@ -49,7 +51,9 @@ export default function Setup() {
     <button className="refresh" onClick={() => setRevision(n => n + 1)}>Refresh</button>
     <section aria-labelledby="setup-tasks">
       <h2 id="setup-tasks">Step 5: Scheduled tasks</h2>
-      <Rows rows={taskRows(schedule)} />
+      {schedule.available && !schedule.tasks.length
+        ? <p>No scheduled tasks were reported.</p>
+        : <Rows rows={taskRows(schedule)} />}
       <p>These tasks keep running when the app is closed. Polyspan does not
         change them from here — this is a read-only view.</p>
     </section>
