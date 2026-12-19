@@ -1,7 +1,8 @@
-import type { AppStatusResult, TemplatesListParams, TemplatesListResult } from "../../../contracts/ipc.generated.ts";
+import type { AppStatusResult, ScheduleStatusResult, TemplatesListParams, TemplatesListResult } from "../../../contracts/ipc.generated.ts";
 
 export interface Desktop {
   status(): Promise<AppStatusResult>;
+  scheduleStatus(): Promise<ScheduleStatusResult>;
   listTemplates(params: TemplatesListParams): Promise<TemplatesListResult>;
 }
 
@@ -12,6 +13,7 @@ declare global {
 export function bridge(invoke: (channel: string, params: unknown) => Promise<unknown>): Desktop {
   return Object.freeze({
     status: () => invoke("app.status", {}) as Promise<AppStatusResult>,
+    scheduleStatus: () => invoke("schedule.status", {}) as Promise<ScheduleStatusResult>,
     listTemplates: (params: TemplatesListParams) => invoke("templates.list", params) as Promise<TemplatesListResult>,
   });
 }

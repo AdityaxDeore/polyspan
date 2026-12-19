@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { isRequest, isResponse } from "../../../contracts/validate.ts";
 
-export const operations = ["app.status", "templates.list"] as const;
+export const operations = ["app.status", "schedule.status", "templates.list"] as const;
 type Method = typeof operations[number] | "hello";
 
 function request(method: Method, params: unknown) {
